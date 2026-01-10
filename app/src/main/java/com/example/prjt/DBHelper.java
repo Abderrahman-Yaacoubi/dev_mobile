@@ -10,7 +10,7 @@ import android.net.Uri;
 public class DBHelper extends SQLiteOpenHelper {
 
     public static final String DBNAME = "absences.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 6;  // ✅ UPDATED: Auto-refuse after 24h + Show professor name
 
     public DBHelper(Context context) {
         super(context, DBNAME, null, DATABASE_VERSION);
@@ -73,17 +73,21 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     private void insertTestData(SQLiteDatabase db) {
-        // Insert test students
-        db.execSQL("INSERT INTO etudiant (nom,email, login, motdepasse, groupe, filiere) " +
-                "VALUES ('Ahmed Alami','najimlap@gmail.com', 'ahmed.alami', '1234', 'G1', 'Informatique')");
-        db.execSQL("INSERT INTO etudiant (nom, login, motdepasse, groupe, filiere) " +
-                "VALUES ('Fatima Zahra', 'fatima.zahra', '1234', 'G1', 'Informatique')");
-        db.execSQL("INSERT INTO etudiant (nom, login, motdepasse, groupe, filiere) " +
-                "VALUES ('Mohammed Bennani', 'mohammed.bennani', '1234', 'G2', 'Informatique')");
-        db.execSQL("INSERT INTO etudiant (nom, login, motdepasse, groupe, filiere) " +
-                "VALUES ('Sara Idrissi', 'sara.idrissi', '1234', 'G2', 'Gestion')");
+        // ===== INSERT TEST STUDENTS =====
+        db.execSQL("INSERT INTO etudiant (nom, email, login, motdepasse, groupe, filiere) " +
+                "VALUES ('Ahmed Alami', 'najimlap@gmail.com', 'ahmed.alami', '1234', 'G1', 'Informatique')");
+        db.execSQL("INSERT INTO etudiant (nom, email, login, motdepasse, groupe, filiere) " +
+                "VALUES ('Fatima Zahra', 'fatima.zahra@exemple.com', 'fatima.zahra', '1234', 'G1', 'Informatique')");
+        db.execSQL("INSERT INTO etudiant (nom, email, login, motdepasse, groupe, filiere) " +
+                "VALUES ('Mohammed Bennani', 'mohammed.bennani@exemple.com', 'mohammed.bennani', '1234', 'G2', 'Informatique')");
+        db.execSQL("INSERT INTO etudiant (nom, email, login, motdepasse, groupe, filiere) " +
+                "VALUES ('Sara Idrissi', 'sara.idrissi@exemple.com', 'sara.idrissi', '1234', 'G2', 'Gestion')");
+        db.execSQL("INSERT INTO etudiant (nom, email, login, motdepasse, groupe, filiere) " +
+                "VALUES ('Youssef El Amrani', 'youssef.amrani@exemple.com', 'youssef.amrani', '1234', 'G1', 'Informatique')");
+        db.execSQL("INSERT INTO etudiant (nom, email, login, motdepasse, groupe, filiere) " +
+                "VALUES ('Laila Mansouri', 'laila.mansouri@exemple.com', 'laila.mansouri', '1234', 'G2', 'Gestion')");
 
-        // Insert test professors
+        // ===== INSERT TEST PROFESSORS =====
         db.execSQL("INSERT INTO professeur (nom, login, motdepasse) " +
                 "VALUES ('Prof. Hassan Tazi', 'hassan.tazi', '1234')");
         db.execSQL("INSERT INTO professeur (nom, login, motdepasse) " +
@@ -91,24 +95,77 @@ public class DBHelper extends SQLiteOpenHelper {
         db.execSQL("INSERT INTO professeur (nom, login, motdepasse) " +
                 "VALUES ('Prof. Karim Moussaoui', 'karim.moussaoui', '1234')");
 
-        // Insert subjects (matieres)
+        // ===== INSERT SUBJECTS (MATIERES) =====
         db.execSQL("INSERT INTO matiere (nom_matiere, professeur_id) VALUES ('Java Programming', 1)");
         db.execSQL("INSERT INTO matiere (nom_matiere, professeur_id) VALUES ('Base de données', 1)");
         db.execSQL("INSERT INTO matiere (nom_matiere, professeur_id) VALUES ('Mathématiques', 2)");
         db.execSQL("INSERT INTO matiere (nom_matiere, professeur_id) VALUES ('Réseaux', 3)");
+        db.execSQL("INSERT INTO matiere (nom_matiere, professeur_id) VALUES ('Algorithmique', 2)");
 
-        // Insert groups taught by professors
+        // ===== INSERT GROUPS TAUGHT BY PROFESSORS =====
         db.execSQL("INSERT INTO groupe (nom_groupe, professeur_id, matiere_id) VALUES ('G1', 1, 1)");
         db.execSQL("INSERT INTO groupe (nom_groupe, professeur_id, matiere_id) VALUES ('G2', 1, 1)");
         db.execSQL("INSERT INTO groupe (nom_groupe, professeur_id, matiere_id) VALUES ('G1', 1, 2)");
         db.execSQL("INSERT INTO groupe (nom_groupe, professeur_id, matiere_id) VALUES ('G1', 2, 3)");
         db.execSQL("INSERT INTO groupe (nom_groupe, professeur_id, matiere_id) VALUES ('G2', 3, 4)");
+        db.execSQL("INSERT INTO groupe (nom_groupe, professeur_id, matiere_id) VALUES ('G2', 2, 5)");
 
-        // Insert test absences
+        // ===== INSERT COMPREHENSIVE TEST ABSENCES =====
+
+        // AHMED ALAMI - Multiple scenarios for testing
+        // 1. En attente - Needs justification upload
         db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, etat) " +
-                "VALUES (1, 'Ahmed Alami', 1, 'Prof. Hassan Tazi', 'Java Programming', 'Séance 1', '2024-12-10', 'En attente')");
+                "VALUES (1, 'Ahmed Alami', 1, 'Prof. Hassan Tazi', 'Java Programming', 'Séance 1', '2026-01-05', 'En attente')");
+
+        // 2. En attente de validation - Already uploaded file (you can test viewing)
         db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, justification, etat) " +
-                "VALUES (2, 'Fatima Zahra', 2, 'Prof. Amina Bennis', 'Mathématiques', 'Séance 2', '2024-12-11', 'Maladie', 'Validée')");
+                "VALUES (1, 'Ahmed Alami', 1, 'Prof. Hassan Tazi', 'Base de données', 'Séance 2', '2026-01-08', 'Certificat médical', 'En attente de validation')");
+
+        // 3. Validée - Already accepted
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, justification, etat) " +
+                "VALUES (1, 'Ahmed Alami', 1, 'Prof. Hassan Tazi', 'Java Programming', 'Séance 3', '2025-12-20', 'Rendez-vous médical', 'Validée')");
+
+        // 4. Refusée - Rejected by professor
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, justification, etat) " +
+                "VALUES (1, 'Ahmed Alami', 1, 'Prof. Hassan Tazi', 'Java Programming', 'Séance 4', '2025-12-15', 'Non justifiée', 'Refusée')");
+
+        // FATIMA ZAHRA - Different professor
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, etat) " +
+                "VALUES (2, 'Fatima Zahra', 2, 'Prof. Amina Bennis', 'Mathématiques', 'Séance 1', '2026-01-06', 'En attente')");
+
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, justification, etat) " +
+                "VALUES (2, 'Fatima Zahra', 2, 'Prof. Amina Bennis', 'Mathématiques', 'Séance 2', '2026-01-09', 'Maladie', 'Validée')");
+
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, justification, etat) " +
+                "VALUES (2, 'Fatima Zahra', 2, 'Prof. Amina Bennis', 'Algorithmique', 'Séance 1', '2026-01-07', 'Urgence familiale', 'En attente de validation')");
+
+        // MOHAMMED BENNANI - Group G2
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, etat) " +
+                "VALUES (3, 'Mohammed Bennani', 1, 'Prof. Hassan Tazi', 'Java Programming', 'Séance 1', '2026-01-10', 'En attente')");
+
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, justification, etat) " +
+                "VALUES (3, 'Mohammed Bennani', 3, 'Prof. Karim Moussaoui', 'Réseaux', 'Séance 2', '2026-01-08', 'Transport en retard', 'Refusée')");
+
+        // SARA IDRISSI - Gestion filiere
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, etat) " +
+                "VALUES (4, 'Sara Idrissi', 2, 'Prof. Amina Bennis', 'Algorithmique', 'Séance 1', '2026-01-11', 'En attente')");
+
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, justification, etat) " +
+                "VALUES (4, 'Sara Idrissi', 3, 'Prof. Karim Moussaoui', 'Réseaux', 'Séance 1', '2026-01-09', 'Certificat médical', 'Validée')");
+
+        // YOUSSEF EL AMRANI - More test cases
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, etat) " +
+                "VALUES (5, 'Youssef El Amrani', 1, 'Prof. Hassan Tazi', 'Base de données', 'Séance 1', '2026-01-12', 'En attente')");
+
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, justification, etat) " +
+                "VALUES (5, 'Youssef El Amrani', 1, 'Prof. Hassan Tazi', 'Java Programming', 'Séance 2', '2026-01-10', 'Problème de santé', 'En attente de validation')");
+
+        // LAILA MANSOURI - Additional test data
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, etat) " +
+                "VALUES (6, 'Laila Mansouri', 2, 'Prof. Amina Bennis', 'Mathématiques', 'Séance 1', '2026-01-13', 'En attente')");
+
+        db.execSQL("INSERT INTO absence (etudiant_id, etudiant_nom, professeur_id, professeur_nom, matiere, seance, date, justification, etat) " +
+                "VALUES (6, 'Laila Mansouri', 3, 'Prof. Karim Moussaoui', 'Réseaux', 'Séance 1', '2026-01-12', 'Visite médicale', 'Validée')");
     }
 
     public String getEmailEtudiant(int etudiantId) {
@@ -209,14 +266,16 @@ public class DBHelper extends SQLiteOpenHelper {
 
     public Cursor getAbsencesEtudiant(int etudiantId) {
         SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT id as _id, professeur_nom, matiere, seance, date, justification, etat " +
+        // ✅ Added "fichier" column for consistency
+        return db.rawQuery("SELECT id as _id, professeur_nom, matiere, seance, date, justification, fichier, etat " +
                         "FROM absence WHERE etudiant_id=? ORDER BY date DESC",
                 new String[]{String.valueOf(etudiantId)});
     }
 
     public Cursor getAbsencesByProfesseur(int professeurId) {
         SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT id as _id, etudiant_nom, matiere, seance, date, justification, etat " +
+        // ✅ CRITICAL FIX: Added "etudiant_id" and "fichier" columns so professor can see uploaded files
+        return db.rawQuery("SELECT id as _id, etudiant_id, etudiant_nom, matiere, seance, date, justification, fichier, etat " +
                         "FROM absence WHERE professeur_id=? ORDER BY date DESC",
                 new String[]{String.valueOf(professeurId)});
     }
@@ -255,6 +314,31 @@ public class DBHelper extends SQLiteOpenHelper {
     public Cursor rawQuery(String query, String[] selectionArgs) {
         SQLiteDatabase db = this.getReadableDatabase();
         return db.rawQuery(query, selectionArgs);
+    }
+
+    // ===== AUTO-REFUSE METHODS =====
+
+    /**
+     * Get all absences by state
+     */
+    public Cursor getAbsencesByState(String etat) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery(
+                "SELECT * FROM absence WHERE etat=? ORDER BY date DESC",
+                new String[]{etat}
+        );
+    }
+
+    /**
+     * Add auto-refuse note to absence
+     */
+    public boolean addAutoRefuseNote(int absenceId, String note) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("justification", note);
+
+        int result = db.update("absence", cv, "id=?", new String[]{String.valueOf(absenceId)});
+        return result > 0;
     }
 
 

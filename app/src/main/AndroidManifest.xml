@@ -18,6 +18,17 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Prjt">
 
+        <!-- ✅✅✅ FILEPROVIDER - CRITICAL FOR FILE VIEWING -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.example.prjt.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- Activities go here -->
         <activity
             android:name=".LoginActivity"

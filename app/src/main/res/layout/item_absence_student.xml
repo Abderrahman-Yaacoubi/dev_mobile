@@ -38,18 +38,43 @@
             android:gravity="center" />
     </LinearLayout>
 
-    <!-- Row 2: Date + Seance -->
+    <!-- Row 2: Professor Name (NEW) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="👨‍🏫 Professeur: "
+            android:textSize="12sp"
+            android:textColor="#626C7C" />
+
+        <TextView
+            android:id="@+id/txtProfesseur"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Prof. Hassan Tazi"
+            android:textSize="12sp"
+            android:textColor="#1F2121"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Row 3: Date + Seance -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Date: "
+            android:text="📅 Date: "
             android:textSize="12sp"
             android:textColor="#626C7C" />
 
@@ -63,7 +88,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Row 3: Seance -->
+    <!-- Row 4: Seance -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -74,7 +99,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Séance: "
+            android:text="📝 Séance: "
             android:textSize="12sp"
             android:textColor="#626C7C" />
 

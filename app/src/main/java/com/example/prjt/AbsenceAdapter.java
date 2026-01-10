@@ -55,11 +55,13 @@ public class AbsenceAdapter extends RecyclerView.Adapter<AbsenceAdapter.ViewHold
             String date = (String) dates.get(position);
             String seance = (String) seances.get(position);
             String etat = (String) etats.get(position);
+            String professeur = (String) professeurs.get(position);  // ✅ Get professor name
 
             holder.txtMatiere.setText(matiere);
             holder.txtDate.setText(date);
             holder.txtSeance.setText(seance);
             holder.txtEtat.setText(etat);
+            holder.txtProfesseur.setText(professeur);  // ✅ Display professor name
 
             // ===== BUTTON LOGIC BY STATE =====
             switch (etat) {
@@ -134,7 +136,7 @@ public class AbsenceAdapter extends RecyclerView.Adapter<AbsenceAdapter.ViewHold
 
     // ===== VIEW HOLDER =====
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView txtMatiere, txtDate, txtEtat, txtSeance;
+        TextView txtMatiere, txtDate, txtEtat, txtSeance, txtProfesseur;  // ✅ Added txtProfesseur
         Button btnUploadJustification;
 
         public ViewHolder(@NonNull View itemView) {
@@ -143,6 +145,7 @@ public class AbsenceAdapter extends RecyclerView.Adapter<AbsenceAdapter.ViewHold
             txtDate = itemView.findViewById(R.id.txtDate);
             txtEtat = itemView.findViewById(R.id.txtEtat);
             txtSeance = itemView.findViewById(R.id.txtSeance);
+            txtProfesseur = itemView.findViewById(R.id.txtProfesseur);  // ✅ Added
             btnUploadJustification = itemView.findViewById(R.id.btnUploadJustification);
         }
     }

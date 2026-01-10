@@ -57,6 +57,16 @@ public class StudentActivity extends AppCompatActivity
         btnLogout = findViewById(R.id.btnLogout);
         db = new DBHelper(this);
 
+        // ✅ CHECK AND AUTO-REFUSE EXPIRED ABSENCES
+        AutoRefuseService autoRefuseService = new AutoRefuseService(db);
+        int refusedCount = autoRefuseService.checkAndRefuseExpiredAbsences();
+
+        if (refusedCount > 0) {
+            Toast.makeText(this,
+                    "⚠️ " + refusedCount + " absence(s) refusée(s) automatiquement (délai de 24h dépassé)",
+                    Toast.LENGTH_LONG).show();
+        }
+
         etudiantId = getIntent().getIntExtra("etudiant_id", -1);
         etudiantNom = getIntent().getStringExtra("etudiant_nom");
         groupe = getIntent().getStringExtra("groupe");
@@ -119,7 +129,6 @@ public class StudentActivity extends AppCompatActivity
 
 
     // ===== CHOOSE FILE =====
-// ===== CHOOSE FILE =====
     private void choisirFichier() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("*/*");
@@ -160,6 +169,9 @@ public class StudentActivity extends AppCompatActivity
                     Toast.makeText(this,
                             "✓ Fichier sélectionné: " + fileName,
                             Toast.LENGTH_SHORT).show();
+
+                    // ✅✅✅ CRITICAL FIX: AUTOMATICALLY SEND AFTER SELECTION
+                    envoyerJustification();
 
                 } catch (IOException e) {
                     Toast.makeText(this,
@@ -268,14 +280,8 @@ public class StudentActivity extends AppCompatActivity
 
         // ===== ALLOW UPLOAD ONLY FOR "EN ATTENTE" =====
         if (etat.equals("En attente") || etat.equals("En attente de validation")) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            builder.setTitle("Justifier l'absence");
-            builder.setMessage("Sélectionnez un fichier PDF ou document");
-            builder.setPositiveButton("Choisir fichier", (dialog, which) -> {
-                choisirFichier();
-            });
-            builder.setNegativeButton("Annuler", null);
-            builder.show();
+            // ✅ DIRECT FILE PICKER - NO INTERMEDIATE DIALOG
+            choisirFichier();
         }
     }
 

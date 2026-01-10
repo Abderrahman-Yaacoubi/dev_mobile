@@ -22,6 +22,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;  // ✅ ADDED FOR FILE VIEWING
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
@@ -52,12 +53,32 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
     private boolean isFilteredView = false;
     private String currentMatiereFilter = "";
 
+    // ✅ PROFESSOR EMAIL MAPPING
+    private String getProfessorEmail(int professeurId) {
+        // Map professor IDs to their emails
+        switch (professeurId) {
+            case 1: // Prof. Hassan Tazi
+                return "sotanajim007@gmail.com";
+            case 2: // Prof. Amina Bennis
+                return "redmibdr@gmail.com";
+            case 3: // Prof. Karim Moussaoui
+                return "psbadr50@gmail.com";
+            default:
+                return "sotanajim007@gmail.com"; // Default email
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_prof_new);
 
         db = new DBHelper(this);
+
+        // ✅ CHECK AND AUTO-REFUSE EXPIRED ABSENCES (24H RULE)
+        AutoRefuseService autoRefuseService = new AutoRefuseService(db);
+        autoRefuseService.checkAndRefuseExpiredAbsences();
+
         absencesListView = findViewById(R.id.absences_list_view);
         txtProfName = findViewById(R.id.txtProfName);
 
@@ -462,7 +483,8 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void showDeleteConfirmation(final int absenceId) {
-        Cursor cursor = db.getAbsencesEtudiant(absenceId);
+        // ✅ FIX: Use getAbsenceDetails instead of getAbsencesEtudiant
+        Cursor cursor = db.getAbsenceDetails(absenceId);
 
         if (cursor != null && cursor.moveToFirst()) {
             String etudiantNom = cursor.getString(cursor.getColumnIndexOrThrow("etudiant_nom"));
@@ -480,10 +502,15 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
             builder.setPositiveButton("Supprimer", (dialog, which) -> {
                 boolean success = db.supprimerAbsence(absenceId);
                 if (success) {
-                    Toast.makeText(this, "Absence supprimée", Toast.LENGTH_SHORT).show();
-                    loadAllAbsences();
+                    Toast.makeText(this, "✓ Absence supprimée", Toast.LENGTH_SHORT).show();
+                    // Reload appropriate view
+                    if (isFilteredView) {
+                        loadAbsencesByMatiere(currentMatiereFilter);
+                    } else {
+                        loadAllAbsences();
+                    }
                 } else {
-                    Toast.makeText(this, "Erreur lors de la suppression", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "✗ Erreur lors de la suppression", Toast.LENGTH_SHORT).show();
                 }
             });
 
@@ -491,6 +518,8 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
 
             AlertDialog dialog = builder.create();
             dialog.show();
+        } else {
+            Toast.makeText(this, "✗ Absence non trouvée", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -536,7 +565,7 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         btnValider.setOnClickListener(v -> {
             if (db.updateAbsenceState(absenceId, "Validée")) {
                 Toast.makeText(this, "✓ Absence validée", Toast.LENGTH_SHORT).show();
-                sendEmailToStudent(absenceId, "validée");
+                sendEmailToStudent(absenceId, "validée");  // ✅ RE-ENABLED with professor email
                 loadAllAbsences();
                 dialog.dismiss();
             }
@@ -555,7 +584,7 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
             rejectBuilder.setPositiveButton("Confirmer le refus", (dialog2, which) -> {
                 if (db.updateAbsenceState(absenceId, "Refusée")) {
                     Toast.makeText(this, "✓ Absence refusée", Toast.LENGTH_SHORT).show();
-                    sendEmailToStudent(absenceId, "refusée");
+                    sendEmailToStudent(absenceId, "refusée");  // ✅ RE-ENABLED with professor email
                     loadAllAbsences();
                     dialog.dismiss();
                 }
@@ -568,49 +597,47 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         dialog.show();
     }
 
-    // ===== OPEN PDF FILE DIRECTLY =====
-    private void openPDFFile(String fichierUri) {
+    // ===== OPEN PDF FILE WITH FILEPROVIDER (ANDROID 7.0+ COMPATIBLE) =====
+    private void openPDFFile(String fichierPath) {
         try {
-            if (fichierUri == null || fichierUri.isEmpty()) {
+            if (fichierPath == null || fichierPath.isEmpty()) {
                 Toast.makeText(this, "Aucun fichier disponible", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            Uri uri;
+            File file = new File(fichierPath);
 
-            // Handle different URI formats
-            if (fichierUri.startsWith("content://")) {
-                uri = Uri.parse(fichierUri);
-            } else if (fichierUri.startsWith("file://")) {
-                uri = Uri.parse(fichierUri);
-            } else {
-                // Try as file path
-                File file = new File(fichierUri);
-                if (file.exists()) {
-                    uri = Uri.fromFile(file);
-                } else {
-                    Toast.makeText(this,
-                            "❌ Fichier non trouvé: " + fichierUri,
-                            Toast.LENGTH_LONG).show();
-                    return;
-                }
+            if (!file.exists()) {
+                Toast.makeText(this,
+                        "❌ Fichier non trouvé: " + fichierPath,
+                        Toast.LENGTH_LONG).show();
+                return;
             }
 
-            // ✅ OPEN WITH SYSTEM PDF APP
+            // ✅ USE FILEPROVIDER FOR ANDROID 7.0+ SECURITY
+            Uri fileUri = FileProvider.getUriForFile(
+                    this,
+                    "com.example.prjt.fileprovider",  // Must match AndroidManifest.xml
+                    file
+            );
+
+            // Detect file type
+            String mimeType = getMimeType(fichierPath);
+
             Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(uri, "application/pdf");
+            intent.setDataAndType(fileUri, mimeType);
             intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
 
             try {
                 startActivity(intent);
             } catch (ActivityNotFoundException e) {
-                // No PDF viewer installed, try generic viewer
+                // Try with generic file opener
                 intent.setType("*/*");
                 try {
                     startActivity(Intent.createChooser(intent, "Ouvrir le fichier avec"));
                 } catch (Exception ex) {
                     Toast.makeText(this,
-                            "⚠️ Aucune application pour ouvrir le fichier",
+                            "⚠️ Aucune application pour ouvrir ce type de fichier",
                             Toast.LENGTH_SHORT).show();
                 }
             }
@@ -620,6 +647,32 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
                     "❌ Erreur: " + e.getMessage(),
                     Toast.LENGTH_LONG).show();
             e.printStackTrace();
+        }
+    }
+
+    // ===== GET MIME TYPE FOR FILE =====
+    private String getMimeType(String filePath) {
+        String extension = "";
+        int i = filePath.lastIndexOf('.');
+        if (i > 0) {
+            extension = filePath.substring(i + 1).toLowerCase();
+        }
+
+        switch (extension) {
+            case "pdf":
+                return "application/pdf";
+            case "jpg":
+            case "jpeg":
+                return "image/jpeg";
+            case "png":
+                return "image/png";
+            case "doc":
+            case "docx":
+                return "application/msword";
+            case "txt":
+                return "text/plain";
+            default:
+                return "*/*";
         }
     }
 
@@ -651,19 +704,40 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         Cursor cursor = db.getAbsenceDetails(absenceId);
         if (cursor != null && cursor.moveToFirst()) {
             try {
-                String etudiantEmail = db.getEmailEtudiant(
-                        cursor.getInt(cursor.getColumnIndexOrThrow("etudiant_id")));
+                int etudiantId = cursor.getInt(cursor.getColumnIndexOrThrow("etudiant_id"));
+                String etudiantEmail = db.getEmailEtudiant(etudiantId);
+                String profEmail = getProfessorEmail(professeurId);
+
+                String matiere = cursor.getString(cursor.getColumnIndexOrThrow("matiere"));
+                String date = cursor.getString(cursor.getColumnIndexOrThrow("date"));
 
                 if (etudiantEmail != null && !etudiantEmail.isEmpty()) {
                     Intent emailIntent = new Intent(Intent.ACTION_SEND);
                     emailIntent.setType("message/rfc822");
-                    emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{etudiantEmail});
+                    emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{etudiantEmail}); // TO: Student
+                    emailIntent.putExtra(Intent.EXTRA_CC, new String[]{profEmail}); // CC: Professor
                     emailIntent.putExtra(Intent.EXTRA_SUBJECT,
-                            "Décision sur votre absence");
-                    emailIntent.putExtra(Intent.EXTRA_TEXT,
-                            "Votre absence a été " + status + ".");
+                            "Décision sur votre absence - " + matiere);
 
-                    startActivity(Intent.createChooser(emailIntent, "Envoyer email"));
+                    String message = "Bonjour,\n\n" +
+                            "Votre absence du " + date + " en " + matiere + " a été " + status + ".\n\n";
+
+                    if (status.equals("validée")) {
+                        message += "Votre justification a été acceptée.\n\n";
+                    } else if (status.equals("refusée")) {
+                        message += "Votre justification n'a pas été acceptée. " +
+                                "Veuillez contacter l'administration pour plus d'informations.\n\n";
+                    }
+
+                    message += "Cordialement,\n" + professeurNom;
+
+                    emailIntent.putExtra(Intent.EXTRA_TEXT, message);
+
+                    try {
+                        startActivity(Intent.createChooser(emailIntent, "Envoyer notification"));
+                    } catch (android.content.ActivityNotFoundException ex) {
+                        Toast.makeText(this, "Aucune application email trouvée", Toast.LENGTH_SHORT).show();
+                    }
                 }
             } catch (Exception e) {
                 Toast.makeText(this, "Erreur email: " + e.getMessage(),
@@ -676,14 +750,27 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
 
     // ===== CONTACT STUDENT =====
     private void contacterEtudiant(int etudiantId) {
-        String email = db.getEmailEtudiant(etudiantId);
-        if (email != null && !email.isEmpty()) {
+        String studentEmail = db.getEmailEtudiant(etudiantId);
+        String profEmail = getProfessorEmail(professeurId);
+
+        if (studentEmail != null && !studentEmail.isEmpty()) {
             Intent emailIntent = new Intent(Intent.ACTION_SEND);
             emailIntent.setType("message/rfc822");
-            emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{email});
-            startActivity(Intent.createChooser(emailIntent, "Envoyer email"));
+            emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{studentEmail}); // TO: Student
+            emailIntent.putExtra(Intent.EXTRA_CC, new String[]{profEmail}); // FROM: Professor (in CC)
+            emailIntent.putExtra(Intent.EXTRA_SUBJECT, "Concernant votre absence");
+            emailIntent.putExtra(Intent.EXTRA_TEXT,
+                    "Bonjour,\n\n" +
+                            "Je vous contacte concernant votre absence.\n\n" +
+                            "Cordialement,\n" + professeurNom);
+
+            try {
+                startActivity(Intent.createChooser(emailIntent, "Envoyer email à l'étudiant"));
+            } catch (android.content.ActivityNotFoundException ex) {
+                Toast.makeText(this, "Aucune application email trouvée", Toast.LENGTH_SHORT).show();
+            }
         } else {
-            Toast.makeText(this, "Email non disponible", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Email de l'étudiant non disponible", Toast.LENGTH_SHORT).show();
         }
     }
 
