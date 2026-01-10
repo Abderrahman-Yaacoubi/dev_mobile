@@ -11,7 +11,7 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/white"
+        android:background="#2196F3"
         android:elevation="4dp"
         app:title="Document"
         app:titleTextColor="@color/white" />
@@ -26,9 +26,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="📄 Ouverture du document..."
+            android:text="Ouverture du document..."
             android:textSize="18sp"
-            android:textColor="@color/black" />
+            android:textColor="#2196F3" />
 
     </LinearLayout>
 

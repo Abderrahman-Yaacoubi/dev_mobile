@@ -20,9 +20,9 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Matière"
-            android:textSize="14sp"
+            android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="#1F2121" />
+            android:textColor="#1976D2" />
 
         <TextView
             android:id="@+id/txtEtat"
@@ -32,13 +32,13 @@
             android:textSize="12sp"
             android:textStyle="bold"
             android:textColor="@android:color/white"
-            android:background="#FF9800"
+            android:background="#2196F3"
             android:paddingHorizontal="12dp"
             android:paddingVertical="4dp"
             android:gravity="center" />
     </LinearLayout>
 
-    <!-- Row 2: Professor Name (NEW) -->
+    <!-- Row 2: Professor Name -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -48,9 +48,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="👨‍🏫 Professeur: "
+            android:text="Professeur: "
             android:textSize="12sp"
-            android:textColor="#626C7C" />
+            android:textColor="#616161" />
 
         <TextView
             android:id="@+id/txtProfesseur"
@@ -59,11 +59,11 @@
             android:layout_weight="1"
             android:text="Prof. Hassan Tazi"
             android:textSize="12sp"
-            android:textColor="#1F2121"
+            android:textColor="#424242"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Row 3: Date + Seance -->
+    <!-- Row 3: Date -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -74,9 +74,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="📅 Date: "
+            android:text="Date: "
             android:textSize="12sp"
-            android:textColor="#626C7C" />
+            android:textColor="#616161" />
 
         <TextView
             android:id="@+id/txtDate"
@@ -84,7 +84,7 @@
             android:layout_height="wrap_content"
             android:text="2024-12-10"
             android:textSize="12sp"
-            android:textColor="#1F2121"
+            android:textColor="#424242"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -99,9 +99,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="📝 Séance: "
+            android:text="Séance: "
             android:textSize="12sp"
-            android:textColor="#626C7C" />
+            android:textColor="#616161" />
 
         <TextView
             android:id="@+id/txtSeance"
@@ -109,7 +109,7 @@
             android:layout_height="wrap_content"
             android:text="Séance 1"
             android:textSize="12sp"
-            android:textColor="#1F2121"
+            android:textColor="#424242"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -118,9 +118,9 @@
         android:id="@+id/btnUploadJustification"
         android:layout_width="match_parent"
         android:layout_height="40dp"
-        android:text="📤 Joindre justification"
+        android:text="Joindre justification"
         android:textColor="@android:color/white"
-        android:background="#2196F3"
+        android:backgroundTint="#2196F3"
         android:textSize="12sp"
         android:visibility="visible" />
 

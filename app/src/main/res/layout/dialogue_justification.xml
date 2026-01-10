@@ -3,7 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="20dp">
+    android:padding="20dp"
+    android:background="#FFFFFF">
 
     <!-- Title -->
     <TextView
@@ -12,7 +13,7 @@
         android:text="Gestion de la justification"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="#1F2121"
+        android:textColor="#1976D2"
         android:layout_marginBottom="16dp" />
 
     <!-- Details -->
@@ -21,7 +22,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textSize="14sp"
-        android:textColor="#626C7C"
+        android:textColor="#424242"
         android:layout_marginBottom="20dp"
         android:lineSpacingExtra="4dp" />
 
@@ -29,7 +30,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#E0E0E0"
+        android:background="#E3F2FD"
         android:layout_marginBottom="16dp" />
 
     <!-- View File Button -->
@@ -37,9 +38,9 @@
         android:id="@+id/btnVoirJustification"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:text="📄 Voir le fichier"
+        android:text="Voir le fichier"
         android:textColor="@android:color/white"
-        android:background="#FF9800"
+        android:backgroundTint="#2196F3"
         android:textSize="14sp"
         android:layout_marginBottom="12dp"
         android:visibility="visible" />
@@ -49,9 +50,9 @@
         android:id="@+id/btnValider"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:text="✓ Valider l'absence"
+        android:text="Valider l'absence"
         android:textColor="@android:color/white"
-        android:background="#4CAF50"
+        android:backgroundTint="#1976D2"
         android:textSize="14sp"
         android:layout_marginBottom="12dp" />
 
@@ -60,9 +61,9 @@
         android:id="@+id/btnRefuser"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:text="✗ Refuser l'absence"
+        android:text="Refuser l'absence"
         android:textColor="@android:color/white"
-        android:background="#F44336"
+        android:backgroundTint="#757575"
         android:textSize="14sp" />
 
 </LinearLayout>

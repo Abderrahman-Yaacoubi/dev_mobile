@@ -1,10 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
+    <!-- Primary Blue Colors -->
+    <color name="blue_primary">#2196F3</color>
+    <color name="blue_dark">#1976D2</color>
+    <color name="blue_light">#BBDEFB</color>
+    <color name="blue_extra_light">#E3F2FD</color>
+
+    <!-- White and Gray Colors -->
     <color name="white">#FFFFFFFF</color>
+    <color name="background_light">#F5F5F5</color>
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="divider">#BDBDBD</color>
+
+    <!-- Status Colors (Blue-based) -->
+    <color name="status_validated">#1976D2</color>
+    <color name="status_refused">#757575</color>
+    <color name="status_pending">#2196F3</color>
+
+    <!-- Legacy Material Design colors remapped to blue -->
+    <color name="purple_200">#BBDEFB</color>
+    <color name="purple_500">#2196F3</color>
+    <color name="purple_700">#1976D2</color>
+    <color name="teal_200">#BBDEFB</color>
+    <color name="teal_700">#1976D2</color>
+    <color name="black">#FF000000</color>
 </resources>

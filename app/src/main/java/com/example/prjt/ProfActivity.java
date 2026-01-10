@@ -12,6 +12,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
@@ -22,7 +23,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.FileProvider;  // ✅ ADDED FOR FILE VIEWING
+import androidx.core.content.FileProvider;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
@@ -34,6 +35,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 
+import android.graphics.drawable.ColorDrawable;
+
+import android.view.ViewGroup;
+
+
+
 public class ProfActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
     DBHelper db;
@@ -41,7 +48,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
     SimpleCursorAdapter adapter;
     TextView txtProfName;
 
-    // Navigation drawer
     private DrawerLayout drawerLayout;
     private ActionBarDrawerToggle toggle;
     private NavigationView navigationView;
@@ -49,22 +55,19 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
     int professeurId;
     String professeurNom;
 
-    // Current view state
     private boolean isFilteredView = false;
     private String currentMatiereFilter = "";
 
-    // ✅ PROFESSOR EMAIL MAPPING
     private String getProfessorEmail(int professeurId) {
-        // Map professor IDs to their emails
         switch (professeurId) {
-            case 1: // Prof. Hassan Tazi
+            case 1:
                 return "sotanajim007@gmail.com";
-            case 2: // Prof. Amina Bennis
+            case 2:
                 return "redmibdr@gmail.com";
-            case 3: // Prof. Karim Moussaoui
+            case 3:
                 return "psbadr50@gmail.com";
             default:
-                return "sotanajim007@gmail.com"; // Default email
+                return "sotanajim007@gmail.com";
         }
     }
 
@@ -75,20 +78,17 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
 
         db = new DBHelper(this);
 
-        // ✅ CHECK AND AUTO-REFUSE EXPIRED ABSENCES (24H RULE)
         AutoRefuseService autoRefuseService = new AutoRefuseService(db);
         autoRefuseService.checkAndRefuseExpiredAbsences();
 
         absencesListView = findViewById(R.id.absences_list_view);
         txtProfName = findViewById(R.id.txtProfName);
 
-        // Setup toolbar with hamburger menu
         androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         getSupportActionBar().setTitle("Tableau de bord");
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
-        // Setup navigation drawer
         drawerLayout = findViewById(R.id.drawer_layout);
         navigationView = findViewById(R.id.nav_view);
 
@@ -100,7 +100,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         toggle.syncState();
         navigationView.setNavigationItemSelectedListener(this);
 
-        // Récupérer les infos du professeur
         professeurId = getIntent().getIntExtra("professeur_id", -1);
         professeurNom = getIntent().getStringExtra("professeur_nom");
 
@@ -110,25 +109,19 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
             return;
         }
 
-        // Update navigation header with professor info
         View headerView = navigationView.getHeaderView(0);
         TextView navName = headerView.findViewById(R.id.nav_prof_name);
         navName.setText("Prof. " + professeurNom);
 
-
-        // Set the welcome text
         txtProfName.setText("Prof. " + professeurNom);
 
-        // Charger les absences par défaut (toutes)
         loadAllAbsences();
 
-        // Clic long pour supprimer
         absencesListView.setOnItemLongClickListener((parent, view, position, id) -> {
             showDeleteConfirmation((int) id);
             return true;
         });
 
-        // Clic simple pour gérer justifications/contact
         absencesListView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
@@ -148,7 +141,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         } else if (id == R.id.nav_view_absences) {
             showMatiereFilterDialog();
         } else if (id == R.id.nav_all_absences) {
-            // Load all absences
             isFilteredView = false;
             currentMatiereFilter = "";
             loadAllAbsences();
@@ -160,7 +152,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         drawerLayout.closeDrawer(GravityCompat.START);
         return true;
     }
-
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
@@ -174,7 +165,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Profil Professeur");
 
-        // Get professor details
         Cursor cursor = db.getProfesseurById(professeurId);
         StringBuilder profileInfo = new StringBuilder();
 
@@ -189,7 +179,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
             cursor.close();
         }
 
-        // Get matières enseignées
         Cursor matieresCursor = db.getMatieresByProfesseur(professeurId);
         if (matieresCursor != null && matieresCursor.getCount() > 0) {
             profileInfo.append("\n\nMatières enseignées:");
@@ -200,7 +189,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
             matieresCursor.close();
         }
 
-        // Get statistics
         Cursor statsCursor = db.getAbsenceStatsByProfessor(professeurId);
         if (statsCursor != null && statsCursor.getCount() > 0) {
             profileInfo.append("\n\nStatistiques des absences:");
@@ -226,14 +214,22 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
 
         builder.setMessage(profileInfo.toString());
         builder.setPositiveButton("OK", null);
-        builder.show();
+
+        AlertDialog dialog = builder.create();
+        dialog.show();
+
+        // Force white background and blue text
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+        TextView messageView = dialog.findViewById(android.R.id.message);
+        if (messageView != null) {
+            messageView.setTextColor(Color.parseColor("#212121"));
+        }
+        if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#0b009e"));
+        }
     }
 
     private void showMatiereFilterDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Filtrer par matière");
-
-        // Get matières taught by this professor
         Cursor cursor = db.getMatieresByProfesseur(professeurId);
         final ArrayList<String> matieresList = new ArrayList<>();
 
@@ -250,21 +246,29 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
             return;
         }
 
-        // Add "Toutes les matières" option
         matieresList.add(0, "Toutes les matières");
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, matieresList);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Filtrer par matière");
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(this,
+                android.R.layout.simple_list_item_1, matieresList) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                View view = super.getView(position, convertView, parent);
+                TextView textView = (TextView) view.findViewById(android.R.id.text1);
+                textView.setTextColor(Color.parseColor("#212121"));
+                return view;
+            }
+        };
 
         builder.setAdapter(adapter, (dialog, which) -> {
             if (which == 0) {
-                // Show all absences
                 isFilteredView = false;
                 currentMatiereFilter = "";
                 loadAllAbsences();
                 getSupportActionBar().setTitle("Toutes les absences");
             } else {
-                // Filter by selected matiere
                 String selectedMatiere = matieresList.get(which);
                 isFilteredView = true;
                 currentMatiereFilter = selectedMatiere;
@@ -274,7 +278,14 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         });
 
         builder.setNegativeButton("Annuler", null);
-        builder.show();
+
+        AlertDialog dialog = builder.create();
+        dialog.show();
+
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+        if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#2196F3"));
+        }
     }
 
     private void loadAllAbsences() {
@@ -310,17 +321,17 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
 
                 switch (etat) {
                     case "Validée":
-                        textView.setBackgroundColor(Color.parseColor("#4CAF50"));
+                        textView.setBackgroundColor(Color.parseColor("#1976D2"));
                         break;
                     case "Refusée":
-                        textView.setBackgroundColor(Color.parseColor("#F44336"));
+                        textView.setBackgroundColor(Color.parseColor("#757575"));
                         break;
                     case "En attente":
                     case "En attente de validation":
-                        textView.setBackgroundColor(Color.parseColor("#FF9800"));
+                        textView.setBackgroundColor(Color.parseColor("#2196F3"));
                         break;
                     default:
-                        textView.setBackgroundColor(Color.parseColor("#9E9E9E"));
+                        textView.setBackgroundColor(Color.parseColor("#BDBDBD"));
                 }
                 textView.setTextColor(Color.WHITE);
                 textView.setPadding(8, 4, 8, 4);
@@ -339,10 +350,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         finish();
     }
 
-    // --- YOUR ORIGINAL METHODS ---
-
-
-
     private void handleAbsenceClick(int absenceId) {
         Cursor cursor = db.getAbsenceDetails(absenceId);
         if (cursor != null && cursor.moveToFirst()) {
@@ -354,29 +361,42 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
                 String fichier = cursor.getString(cursor.getColumnIndexOrThrow("fichier"));
                 int etudiantId = cursor.getInt(cursor.getColumnIndexOrThrow("etudiant_id"));
 
-
                 AlertDialog.Builder builder = new AlertDialog.Builder(this);
                 builder.setTitle(etudiantNom)
                         .setMessage("Matière: " + matiere +
                                 "\nDate: " + date +
                                 "\nÉtat: " + etat);
 
-                // Option 1: Contacter
                 builder.setPositiveButton("Contacter", (dialog, which) -> {
                     contacterEtudiant(etudiantId);
                 });
 
-                // Option 2: Gérer justification (si en attente)
                 if (etat.equals("En attente de validation") || etat.equals("En attente")) {
                     builder.setNeutralButton("Gérer justification", (dialog, which) -> {
-                        showJustificationOptions(absenceId, etudiantNom, matiere, date, fichier);
+                        showJustificationOptionsFixed(absenceId, etudiantNom, matiere, date, fichier);
                     });
                 }
 
-                // Option 3: Fermer
                 builder.setNegativeButton("Fermer", null);
 
-                builder.show();
+                AlertDialog dialog = builder.create();
+                dialog.show();
+
+                // Force white background and blue buttons
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+                TextView messageView = dialog.findViewById(android.R.id.message);
+                if (messageView != null) {
+                    messageView.setTextColor(Color.parseColor("#212121"));
+                }
+                if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#2196F3"));
+                }
+                if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
+                    dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#2196F3"));
+                }
+                if (dialog.getButton(AlertDialog.BUTTON_NEUTRAL) != null) {
+                    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.parseColor("#2196F3"));
+                }
 
             } catch (Exception e) {
                 Toast.makeText(this, "Erreur", Toast.LENGTH_SHORT).show();
@@ -385,10 +405,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
             }
         }
     }
-
-
-
-    //separer back-end de email functions, appeler just l'affichage dans le main
 
 
     private void showAddAbsenceDialog() {
@@ -483,7 +499,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void showDeleteConfirmation(final int absenceId) {
-        // ✅ FIX: Use getAbsenceDetails instead of getAbsencesEtudiant
         Cursor cursor = db.getAbsenceDetails(absenceId);
 
         if (cursor != null && cursor.moveToFirst()) {
@@ -502,102 +517,137 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
             builder.setPositiveButton("Supprimer", (dialog, which) -> {
                 boolean success = db.supprimerAbsence(absenceId);
                 if (success) {
-                    Toast.makeText(this, "✓ Absence supprimée", Toast.LENGTH_SHORT).show();
-                    // Reload appropriate view
+                    Toast.makeText(this, "Absence supprimée", Toast.LENGTH_SHORT).show();
                     if (isFilteredView) {
                         loadAbsencesByMatiere(currentMatiereFilter);
                     } else {
                         loadAllAbsences();
                     }
                 } else {
-                    Toast.makeText(this, "✗ Erreur lors de la suppression", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Erreur lors de la suppression", Toast.LENGTH_SHORT).show();
                 }
             });
 
-            builder.setNegativeButton("Annuler", (dialog, which) -> dialog.dismiss());
+            builder.setNegativeButton("Annuler", null);
 
             AlertDialog dialog = builder.create();
             dialog.show();
+
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+            TextView messageView = dialog.findViewById(android.R.id.message);
+            if (messageView != null) {
+                messageView.setTextColor(Color.parseColor("#212121"));
+            }
+            if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#2196F3"));
+            }
+            if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
+                dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#2196F3"));
+            }
         } else {
-            Toast.makeText(this, "✗ Absence non trouvée", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Absence non trouvée", Toast.LENGTH_SHORT).show();
         }
     }
 
-
-
-    // ===== ADD THESE METHODS TO ProfActivity =====
-
-    // View justification file with validation options
-    private void showJustificationOptions(int absenceId, String etudiantNom, String matiere,
-                                          String date, String fichierPath) {
+    private void showJustificationOptionsFixed(int absenceId, String etudiantNom, String matiere,
+                                               String date, String fichierPath) {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        View dialogView = getLayoutInflater().inflate(R.layout.dialogue_justification, null);
-        builder.setView(dialogView);
 
-        TextView txtDetails = dialogView.findViewById(R.id.txtDetails);
-        Button btnVoirJustification = dialogView.findViewById(R.id.btnVoirJustification);
-        Button btnValider = dialogView.findViewById(R.id.btnValider);
-        Button btnRefuser = dialogView.findViewById(R.id.btnRefuser);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(60, 60, 60, 60);
+        layout.setBackgroundColor(Color.WHITE);
 
-        // Afficher les détails
-        txtDetails.setText("Étudiant: " + etudiantNom +
+        TextView title = new TextView(this);
+        title.setText("Gestion de la justification");
+        title.setTextSize(20);
+        title.setTextColor(Color.parseColor("#1976D2"));
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setPadding(0, 0, 0, 30);
+        layout.addView(title);
+
+        TextView details = new TextView(this);
+        details.setText("Étudiant: " + etudiantNom +
                 "\nMatière: " + matiere +
                 "\nDate: " + date);
+        details.setTextSize(16);
+        details.setTextColor(Color.parseColor("#212121"));
+        details.setPadding(0, 0, 0, 30);
+        layout.addView(details);
 
-        AlertDialog dialog = builder.create();
-
-        // ===== VIEW FILE BUTTON =====
         if (fichierPath != null && !fichierPath.isEmpty()) {
-            btnVoirJustification.setVisibility(View.VISIBLE);
-            btnVoirJustification.setText("📄 Voir le fichier");
-            btnVoirJustification.setOnClickListener(v -> {
+            Button btnView = new Button(this);
+            btnView.setText("VOIR LE FICHIER");
+            btnView.setTextColor(Color.WHITE);
+            btnView.setBackgroundColor(Color.parseColor("#2196F3"));
+            btnView.setPadding(30, 20, 30, 20);
+            btnView.setOnClickListener(v -> {
                 openPDFFile(fichierPath);
             });
 
+            LinearLayout.LayoutParams viewParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            viewParams.setMargins(0, 0, 0, 20);
+            btnView.setLayoutParams(viewParams);
+            layout.addView(btnView);
         } else {
-            btnVoirJustification.setVisibility(View.GONE);
-            txtDetails.setText(txtDetails.getText() +
-                    "\n\n⚠️ Aucun fichier de justification fourni");
+            TextView noFile = new TextView(this);
+            noFile.setText("Aucun fichier de justification fourni");
+            noFile.setTextColor(Color.parseColor("#757575"));
+            noFile.setPadding(0, 0, 0, 20);
+            layout.addView(noFile);
         }
 
-        // ===== VALIDATE BUTTON =====
-        btnValider.setOnClickListener(v -> {
+        Button btnValidate = new Button(this);
+        btnValidate.setText("VALIDER L'ABSENCE");
+        btnValidate.setTextColor(Color.WHITE);
+        btnValidate.setBackgroundColor(Color.parseColor("#2196F3"));
+        btnValidate.setPadding(30, 20, 30, 20);
+        btnValidate.setOnClickListener(v -> {
             if (db.updateAbsenceState(absenceId, "Validée")) {
-                Toast.makeText(this, "✓ Absence validée", Toast.LENGTH_SHORT).show();
-                sendEmailToStudent(absenceId, "validée");  // ✅ RE-ENABLED with professor email
+                Toast.makeText(this, "Absence validée", Toast.LENGTH_SHORT).show();
+                sendEmailToStudent(absenceId, "validée");
                 loadAllAbsences();
-                dialog.dismiss();
             }
         });
 
-        // ===== REJECT BUTTON =====
-        btnRefuser.setOnClickListener(v -> {
-            AlertDialog.Builder rejectBuilder = new AlertDialog.Builder(this);
-            rejectBuilder.setTitle("Refuser l'absence");
+        LinearLayout.LayoutParams validateParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        validateParams.setMargins(0, 0, 0, 20);
+        btnValidate.setLayoutParams(validateParams);
+        layout.addView(btnValidate);
 
-            EditText edtMotif = new EditText(this);
-            edtMotif.setHint("Motif du refus (optionnel)");
-            edtMotif.setLines(2);
-            rejectBuilder.setView(edtMotif);
-
-            rejectBuilder.setPositiveButton("Confirmer le refus", (dialog2, which) -> {
-                if (db.updateAbsenceState(absenceId, "Refusée")) {
-                    Toast.makeText(this, "✓ Absence refusée", Toast.LENGTH_SHORT).show();
-                    sendEmailToStudent(absenceId, "refusée");  // ✅ RE-ENABLED with professor email
-                    loadAllAbsences();
-                    dialog.dismiss();
-                }
-            });
-
-            rejectBuilder.setNegativeButton("Annuler", null);
-            rejectBuilder.show();
+        Button btnRefuse = new Button(this);
+        btnRefuse.setText("REFUSER L'ABSENCE");
+        btnRefuse.setTextColor(Color.WHITE);
+        btnRefuse.setBackgroundColor(Color.parseColor("#757575"));
+        btnRefuse.setPadding(30, 20, 30, 20);
+        btnRefuse.setOnClickListener(v -> {
+            if (db.updateAbsenceState(absenceId, "Refusée")) {
+                Toast.makeText(this, "Absence refusée", Toast.LENGTH_SHORT).show();
+                sendEmailToStudent(absenceId, "refusée");
+                loadAllAbsences();
+            }
         });
+        layout.addView(btnRefuse);
 
+        builder.setView(layout);
+        builder.setNegativeButton("Fermer", null);
+
+        AlertDialog dialog = builder.create();
         dialog.show();
+
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+        if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#2196F3"));
+        }
     }
 
-    // ===== OPEN PDF FILE WITH FILEPROVIDER (ANDROID 7.0+ COMPATIBLE) =====
     private void openPDFFile(String fichierPath) {
         try {
             if (fichierPath == null || fichierPath.isEmpty()) {
@@ -609,19 +659,17 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
 
             if (!file.exists()) {
                 Toast.makeText(this,
-                        "❌ Fichier non trouvé: " + fichierPath,
+                        "Fichier non trouvé: " + fichierPath,
                         Toast.LENGTH_LONG).show();
                 return;
             }
 
-            // ✅ USE FILEPROVIDER FOR ANDROID 7.0+ SECURITY
             Uri fileUri = FileProvider.getUriForFile(
                     this,
-                    "com.example.prjt.fileprovider",  // Must match AndroidManifest.xml
+                    "com.example.prjt.fileprovider",
                     file
             );
 
-            // Detect file type
             String mimeType = getMimeType(fichierPath);
 
             Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -631,26 +679,24 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
             try {
                 startActivity(intent);
             } catch (ActivityNotFoundException e) {
-                // Try with generic file opener
                 intent.setType("*/*");
                 try {
                     startActivity(Intent.createChooser(intent, "Ouvrir le fichier avec"));
                 } catch (Exception ex) {
                     Toast.makeText(this,
-                            "⚠️ Aucune application pour ouvrir ce type de fichier",
+                            "Aucune application pour ouvrir ce type de fichier",
                             Toast.LENGTH_SHORT).show();
                 }
             }
 
         } catch (Exception e) {
             Toast.makeText(this,
-                    "❌ Erreur: " + e.getMessage(),
+                    "Erreur: " + e.getMessage(),
                     Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
     }
 
-    // ===== GET MIME TYPE FOR FILE =====
     private String getMimeType(String filePath) {
         String extension = "";
         int i = filePath.lastIndexOf('.');
@@ -676,30 +722,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         }
     }
 
-
-    // ===== OPEN FILE VIEWER =====
-    // ===== SIMPLE FILE OPENER (NO FileProvider) =====
-    private void ouvrirFichierJustification(String fichierPath) {
-        try {
-            if (fichierPath == null || fichierPath.isEmpty()) {
-                Toast.makeText(this, "Aucun fichier disponible", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            Uri uri = Uri.parse(fichierPath);
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setData(uri);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-
-            startActivity(Intent.createChooser(intent, "Ouvrir le fichier"));
-
-        } catch (Exception e) {
-            Toast.makeText(this, "Impossible d'ouvrir: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-
-    // ===== SEND EMAIL NOTIFICATION =====
     private void sendEmailToStudent(int absenceId, String status) {
         Cursor cursor = db.getAbsenceDetails(absenceId);
         if (cursor != null && cursor.moveToFirst()) {
@@ -714,8 +736,8 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
                 if (etudiantEmail != null && !etudiantEmail.isEmpty()) {
                     Intent emailIntent = new Intent(Intent.ACTION_SEND);
                     emailIntent.setType("message/rfc822");
-                    emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{etudiantEmail}); // TO: Student
-                    emailIntent.putExtra(Intent.EXTRA_CC, new String[]{profEmail}); // CC: Professor
+                    emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{etudiantEmail});
+                    emailIntent.putExtra(Intent.EXTRA_CC, new String[]{profEmail});
                     emailIntent.putExtra(Intent.EXTRA_SUBJECT,
                             "Décision sur votre absence - " + matiere);
 
@@ -748,7 +770,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         }
     }
 
-    // ===== CONTACT STUDENT =====
     private void contacterEtudiant(int etudiantId) {
         String studentEmail = db.getEmailEtudiant(etudiantId);
         String profEmail = getProfessorEmail(professeurId);
@@ -756,8 +777,8 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         if (studentEmail != null && !studentEmail.isEmpty()) {
             Intent emailIntent = new Intent(Intent.ACTION_SEND);
             emailIntent.setType("message/rfc822");
-            emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{studentEmail}); // TO: Student
-            emailIntent.putExtra(Intent.EXTRA_CC, new String[]{profEmail}); // FROM: Professor (in CC)
+            emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{studentEmail});
+            emailIntent.putExtra(Intent.EXTRA_CC, new String[]{profEmail});
             emailIntent.putExtra(Intent.EXTRA_SUBJECT, "Concernant votre absence");
             emailIntent.putExtra(Intent.EXTRA_TEXT,
                     "Bonjour,\n\n" +
@@ -772,63 +793,6 @@ public class ProfActivity extends AppCompatActivity implements NavigationView.On
         } else {
             Toast.makeText(this, "Email de l'étudiant non disponible", Toast.LENGTH_SHORT).show();
         }
-    }
-
-    // ===== OPEN DOCUMENT/PDF =====
-    private void openDocumentFile(String fichierUri) {
-        try {
-            if (fichierUri == null || fichierUri.isEmpty()) {
-                Toast.makeText(this, "Aucun fichier disponible", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            Uri uri;
-
-            // Check if it's a content URI or file path
-            if (fichierUri.startsWith("content://")) {
-                // ✅ Already a content URI
-                uri = Uri.parse(fichierUri);
-            } else if (fichierUri.startsWith("file://")) {
-                // ✅ File URI
-                uri = Uri.parse(fichierUri);
-            } else {
-                // It might be a file path
-                File file = new File(fichierUri);
-                if (file.exists()) {
-                    uri = Uri.fromFile(file);
-                } else {
-                    Toast.makeText(this,
-                            "Fichier non trouvé: " + fichierUri,
-                            Toast.LENGTH_LONG).show();
-                    return;
-                }
-            }
-
-            // ===== OPEN WITH INTENT =====
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(uri, "application/pdf");
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-            try {
-                startActivity(intent);
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(this,
-                        "⚠️ Aucune application PDF disponible",
-                        Toast.LENGTH_SHORT).show();
-            }
-
-        } catch (Exception e) {
-            Toast.makeText(this,
-                    "❌ Erreur: " + e.getMessage(),
-                    Toast.LENGTH_LONG).show();
-            e.printStackTrace();
-        }
-    }
-
-
-    // Helper method to execute raw query
-    private Cursor rawQuery(String query, String[] selectionArgs) {
-        return db.getReadableDatabase().rawQuery(query, selectionArgs);
     }
 
     @Override

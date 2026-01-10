@@ -14,7 +14,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 
-// ✅ ADD <ViewHolder> TYPE PARAMETER HERE
 public class AbsenceAdapter extends RecyclerView.Adapter<AbsenceAdapter.ViewHolder> {
 
     Context context;
@@ -55,28 +54,28 @@ public class AbsenceAdapter extends RecyclerView.Adapter<AbsenceAdapter.ViewHold
             String date = (String) dates.get(position);
             String seance = (String) seances.get(position);
             String etat = (String) etats.get(position);
-            String professeur = (String) professeurs.get(position);  // ✅ Get professor name
+            String professeur = (String) professeurs.get(position);
 
             holder.txtMatiere.setText(matiere);
             holder.txtDate.setText(date);
             holder.txtSeance.setText(seance);
             holder.txtEtat.setText(etat);
-            holder.txtProfesseur.setText(professeur);  // ✅ Display professor name
+            holder.txtProfesseur.setText(professeur);
 
-            // ===== BUTTON LOGIC BY STATE =====
+            // Button logic by state
             switch (etat) {
                 case "Validée":
-                    // ✅ Validated - no button
-                    holder.txtEtat.setBackgroundColor(Color.parseColor("#4CAF50"));
+                    // Validated - no button
+                    holder.txtEtat.setBackgroundColor(Color.parseColor("#1976D2"));
                     holder.btnUploadJustification.setVisibility(View.GONE);
                     break;
 
                 case "Refusée":
-                    // ❌ Rejected - show blocked button
-                    holder.txtEtat.setBackgroundColor(Color.parseColor("#F44336"));
+                    // Rejected - show blocked button
+                    holder.txtEtat.setBackgroundColor(Color.parseColor("#757575"));
                     holder.btnUploadJustification.setVisibility(View.VISIBLE);
-                    holder.btnUploadJustification.setText("⛔ Absence Refusée");
-                    holder.btnUploadJustification.setBackgroundColor(Color.parseColor("#F44336"));
+                    holder.btnUploadJustification.setText("Absence Refusée");
+                    holder.btnUploadJustification.setBackgroundColor(Color.parseColor("#757575"));
                     holder.btnUploadJustification.setEnabled(false);
                     holder.btnUploadJustification.setOnClickListener(v -> {
                         showRejectionDialog();
@@ -84,10 +83,10 @@ public class AbsenceAdapter extends RecyclerView.Adapter<AbsenceAdapter.ViewHold
                     break;
 
                 case "En attente":
-                    // ⏳ Pending - show upload button
-                    holder.txtEtat.setBackgroundColor(Color.parseColor("#FF9800"));
+                    // Pending - show upload button
+                    holder.txtEtat.setBackgroundColor(Color.parseColor("#2196F3"));
                     holder.btnUploadJustification.setVisibility(View.VISIBLE);
-                    holder.btnUploadJustification.setText("📤 Joindre justification");
+                    holder.btnUploadJustification.setText("Joindre justification");
                     holder.btnUploadJustification.setBackgroundColor(Color.parseColor("#2196F3"));
                     holder.btnUploadJustification.setEnabled(true);
 
@@ -100,14 +99,14 @@ public class AbsenceAdapter extends RecyclerView.Adapter<AbsenceAdapter.ViewHold
                     break;
 
                 case "En attente de validation":
-                    // ✋ File uploaded waiting for professor - no button
-                    holder.txtEtat.setBackgroundColor(Color.parseColor("#8B00FF"));
-                    holder.txtEtat.setText("📄 En attente de validation");
-                    holder.btnUploadJustification.setVisibility(View.GONE);  // ✅ BUTTON HIDDEN
+                    // File uploaded waiting for professor - no button
+                    holder.txtEtat.setBackgroundColor(Color.parseColor("#2196F3"));
+                    holder.txtEtat.setText("En attente de validation");
+                    holder.btnUploadJustification.setVisibility(View.GONE);
                     break;
 
                 default:
-                    holder.txtEtat.setBackgroundColor(Color.parseColor("#9E9E9E"));
+                    holder.txtEtat.setBackgroundColor(Color.parseColor("#BDBDBD"));
                     holder.btnUploadJustification.setVisibility(View.GONE);
             }
 
@@ -119,24 +118,20 @@ public class AbsenceAdapter extends RecyclerView.Adapter<AbsenceAdapter.ViewHold
         }
     }
 
-
-
     @Override
     public int getItemCount() {
         return matieres.size();
     }
 
-    // ===== SHOW REJECTION MESSAGE =====
     private void showRejectionDialog() {
         Toast.makeText(context,
-                "⚠️ Cette absence a été refusée.\n" +
+                "Cette absence a été refusée.\n" +
                         "Veuillez contacter l'administration ou vos parents.",
                 Toast.LENGTH_LONG).show();
     }
 
-    // ===== VIEW HOLDER =====
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView txtMatiere, txtDate, txtEtat, txtSeance, txtProfesseur;  // ✅ Added txtProfesseur
+        TextView txtMatiere, txtDate, txtEtat, txtSeance, txtProfesseur;
         Button btnUploadJustification;
 
         public ViewHolder(@NonNull View itemView) {
@@ -145,7 +140,7 @@ public class AbsenceAdapter extends RecyclerView.Adapter<AbsenceAdapter.ViewHold
             txtDate = itemView.findViewById(R.id.txtDate);
             txtEtat = itemView.findViewById(R.id.txtEtat);
             txtSeance = itemView.findViewById(R.id.txtSeance);
-            txtProfesseur = itemView.findViewById(R.id.txtProfesseur);  // ✅ Added
+            txtProfesseur = itemView.findViewById(R.id.txtProfesseur);
             btnUploadJustification = itemView.findViewById(R.id.btnUploadJustification);
         }
     }

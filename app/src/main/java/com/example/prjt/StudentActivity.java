@@ -17,16 +17,11 @@ import android.widget.Toast;
 import java.util.ArrayList;
 
 import android.provider.OpenableColumns;
-import android.database.Cursor;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import android.provider.OpenableColumns;
-import android.database.Cursor;
-
-
 
 public class StudentActivity extends AppCompatActivity
         implements AbsenceAdapter.OnUploadClickListener {
@@ -57,13 +52,12 @@ public class StudentActivity extends AppCompatActivity
         btnLogout = findViewById(R.id.btnLogout);
         db = new DBHelper(this);
 
-        // ✅ CHECK AND AUTO-REFUSE EXPIRED ABSENCES
         AutoRefuseService autoRefuseService = new AutoRefuseService(db);
         int refusedCount = autoRefuseService.checkAndRefuseExpiredAbsences();
 
         if (refusedCount > 0) {
             Toast.makeText(this,
-                    "⚠️ " + refusedCount + " absence(s) refusée(s) automatiquement (délai de 24h dépassé)",
+                    refusedCount + " absence(s) refusée(s) automatiquement (délai de 24h dépassé)",
                     Toast.LENGTH_LONG).show();
         }
 
@@ -126,9 +120,6 @@ public class StudentActivity extends AppCompatActivity
         }
     }
 
-
-
-    // ===== CHOOSE FILE =====
     private void choisirFichier() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("*/*");
@@ -145,12 +136,10 @@ public class StudentActivity extends AppCompatActivity
 
             if (selectedUri != null) {
                 try {
-                    // ✅ COPY FILE TO APP'S PERSISTENT STORAGE
                     String fileName = getFileName(selectedUri);
                     File appDir = getApplicationContext().getFilesDir();
                     File savedFile = new File(appDir, "justifications_" + System.currentTimeMillis() + "_" + fileName);
 
-                    // Copy file content
                     InputStream inputStream = getContentResolver().openInputStream(selectedUri);
                     OutputStream outputStream = new FileOutputStream(savedFile);
 
@@ -163,19 +152,17 @@ public class StudentActivity extends AppCompatActivity
                     inputStream.close();
                     outputStream.close();
 
-                    // ✅ SAVE FILE PATH (NOT URI)
                     fichierUri = Uri.fromFile(savedFile);
 
                     Toast.makeText(this,
-                            "✓ Fichier sélectionné: " + fileName,
+                            "Fichier sélectionné: " + fileName,
                             Toast.LENGTH_SHORT).show();
 
-                    // ✅✅✅ CRITICAL FIX: AUTOMATICALLY SEND AFTER SELECTION
                     envoyerJustification();
 
                 } catch (IOException e) {
                     Toast.makeText(this,
-                            "✗ Erreur lecture fichier: " + e.getMessage(),
+                            "Erreur lecture fichier: " + e.getMessage(),
                             Toast.LENGTH_SHORT).show();
                     e.printStackTrace();
                 }
@@ -183,7 +170,6 @@ public class StudentActivity extends AppCompatActivity
         }
     }
 
-    // ===== GET FILE NAME =====
     private String getFileName(Uri uri) {
         String result = null;
         if (uri.getScheme().equals("content")) {
@@ -207,7 +193,6 @@ public class StudentActivity extends AppCompatActivity
         return result;
     }
 
-    // ===== SEND FILE TO DATABASE =====
     private void envoyerJustification() {
         if (fichierUri == null) {
             Toast.makeText(this, "Aucun fichier sélectionné", Toast.LENGTH_SHORT).show();
@@ -218,7 +203,6 @@ public class StudentActivity extends AppCompatActivity
             String matiere = (String) matieres.get(absencePositionEnCours);
             String date = (String) dates.get(absencePositionEnCours);
 
-            // ✅ SAVE FILE PATH
             String filePath = fichierUri.getPath();
 
             boolean success = db.modifierAbsenceJustification(
@@ -226,30 +210,29 @@ public class StudentActivity extends AppCompatActivity
                     matiere,
                     date,
                     "Justification uploadée",
-                    filePath,  // ✅ Use file path
+                    filePath,
                     "En attente de validation"
             );
 
             if (success) {
                 Toast.makeText(this,
-                        "✓ Fichier envoyé avec succès!",
+                        "Fichier envoyé avec succès!",
                         Toast.LENGTH_LONG).show();
                 afficherAbsences();
                 fichierUri = null;
             } else {
                 Toast.makeText(this,
-                        "✗ Erreur lors de l'envoi",
+                        "Erreur lors de l'envoi",
                         Toast.LENGTH_SHORT).show();
             }
 
         } catch (Exception e) {
             Toast.makeText(this,
-                    "✗ Erreur: " + e.getMessage(),
+                    "Erreur: " + e.getMessage(),
                     Toast.LENGTH_SHORT).show();
             e.printStackTrace();
         }
     }
-
 
     @Override
     public void onUploadClick(int position) {
@@ -257,34 +240,29 @@ public class StudentActivity extends AppCompatActivity
 
         String etat = (String) etats.get(position);
 
-        // ===== BLOCK IF VALIDATED =====
         if (etat.equals("Validée")) {
-            Toast.makeText(this, "✓ Absence déjà validée", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Absence déjà validée", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // ===== BLOCK IF REFUSED =====
         if (etat.equals("Refusée")) {
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
             builder.setTitle("Absence Refusée");
             builder.setMessage("Cette absence a été refusée par le professeur.\n\n" +
                     "Pour contester cette décision:\n" +
-                    "📞 Appelez vos parents\n" +
-                    "🏢 Contactez l'administration\n" +
-                    "📧 Parlez avec votre professeur");
+                    "Appelez vos parents\n" +
+                    "Contactez l'administration\n" +
+                    "Parlez avec votre professeur");
             builder.setPositiveButton("Fermer", null);
             builder.setIcon(android.R.drawable.ic_dialog_alert);
             builder.show();
             return;
         }
 
-        // ===== ALLOW UPLOAD ONLY FOR "EN ATTENTE" =====
         if (etat.equals("En attente") || etat.equals("En attente de validation")) {
-            // ✅ DIRECT FILE PICKER - NO INTERMEDIATE DIALOG
             choisirFichier();
         }
     }
-
 
     @Override
     protected void onDestroy() {
