@@ -21,6 +21,8 @@
         android:layout_marginTop="4dp"
         android:layout_marginBottom="16dp"
         android:padding="12dp"
+        android:textColor="#FF000000"
+        android:textColorHint="#FF000000"
         android:background="@android:drawable/edit_text"/>
 
     <TextView
@@ -37,6 +39,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="16dp"
+        android:textColorHint="#FF000000"
         android:padding="12dp"
         android:background="@android:drawable/edit_text"/>
 
@@ -55,7 +58,7 @@
         android:layout_marginTop="4dp"
         android:layout_marginBottom="16dp"
         android:hint="Ex: Séance 1, TP2, CM3..."
-        android:textColorHint="#BDBDBD"
+        android:textColorHint="#FF000000"
         android:textColor="#212121"
         android:padding="12dp"
         android:background="@android:drawable/edit_text"/>
@@ -74,7 +77,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:hint="2024-12-14"
-        android:textColorHint="#BDBDBD"
+        android:textColorHint="#FF000000"
         android:textColor="#212121"
         android:inputType="date"
         android:padding="12dp"
